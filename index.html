@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIXY AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101426;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#191f3b}
+h1{color:#9c8cff;margin:0;font-size:35px}
+header p{color:#bbb}
+#chat{height:60vh;overflow:auto;padding:15px}
+.msg{padding:12px 15px;margin:10px 0;border-radius:14px;max-width:85%;line-height:1.5}
+.bot{background:#292f50}
+.user{background:#6654bd;margin-left:auto}
+footer{position:fixed;bottom:0;background:#191f3b;width:100%;padding:12px;display:flex;gap:7px}
+input{flex:1;min-width:0;padding:14px;border-radius:12px;border:0}
+button{border:0;border-radius:12px;padding:12px;background:#8069ed;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ BIXY AI</h1>
+<p>Your Personal Voice Assistant</p>
+</header>
+<div id="chat">
+<div class="msg bot">नमस्ते! मैं BIXY हूँ। 😊<br>बताओ, मैं तुम्हारी क्या मदद करूँ?</div>
+</div>
+<footer>
+<input id="msg" placeholder="यहाँ लिखें..." />
+<button onclick="send()">Send</button>
+<button onclick="speakInput()">🎤</button>
+</footer>
+<script>
+const chat=document.getElementById('chat');
+function add(text,who){
+let d=document.createElement('div');
+d.className='msg '+who;
+d.textContent=text;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+function reply(q){
+let a=q.toLowerCase();
+if(a.includes('नाम'))return 'मेरा नाम BIXY है।';
+if(a.includes('hello')||a.includes('नमस्ते'))return 'नमस्ते! बताओ, आज क्या करना है?';
+if(a.includes('कैसे हो'))return 'मैं ठीक हूँ! तुम कैसे हो?';
+return 'मैं अभी डेमो मोड में हूँ। असली AI से जोड़ने का काम अगला चरण है।';
+}
+function send(){
+let box=document.getElementById('msg');
+let q=box.value.trim();
+if(!q)return;
+add(q,'user');
+box.value='';
+let ans=reply(q);
+setTimeout(()=>{
+add(ans,'bot');
+let u=new SpeechSynthesisUtterance(ans);
+u.lang='hi-IN';
+speechSynthesis.speak(u);
+},400);
+}
+document.getElementById('msg').addEventListener('keydown',e=>{
+if(e.key==='Enter')send();
+});
+function speakInput(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){add('इस ब्राउज़र में Voice Input उपलब्ध नहीं है।','bot');return;}
+let r=new R();
+r.lang='hi-IN';
+r.onresult=e=>{
+document.getElementById('msg').value=e.results[0][0].transcript;
+send();
+};
+r.start();
+}
+</script>
+</body>
+</html>
